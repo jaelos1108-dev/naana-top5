@@ -47,7 +47,7 @@ const TIMES={rank:4,discuss:3,guess:10};
 /* ---------- storage ---------- */
 let D={game:null,seats:{},ranks:{}},db=null,dbState='wait',err='';
 /* U: this device only */
-let hostW=0;const HOSTLINK=/[?&]host(=|&|$)/.test(location.search);
+let hostW=0;const H=()=>U.mode==='local'||U.watch;const HOSTLINK=/[?&]host(=|&|$)/.test(location.search);
 let U={mode:null,me:null,watch:false,pick:[],pickKey:'',dbl:false,sel:[],own:'',cover:''};
 let L={game:null,seats:{},ranks:{}};
 const persist=()=>{if(DEMO)return;try{localStorage.setItem(LS,JSON.stringify({U,L}))}catch(e){}};
@@ -170,13 +170,13 @@ function connecting(){
 function lobby(){
   const on=seatIds().filter(isOn),local=U.mode==='local',t=U.times||TIMES;
   return `<h1>${local?'מי משחק היום?':U.watch?'לוח המנחה: מחכים לכולם':U.me&&isOn(U.me)?'מחכים לכולם':'מי אני?'}</h1>
-  <p class="sit">${local?'נוגעים בכל שם ובוחרים לו קריקטורה.':U.me&&isOn(U.me)?'כל מי שנכנס מופיע כאן. כשכולם מוכנים, מתחילים.':'נוגעים בשם שלך ובוחרים את הקריקטורה שלך.'}</p>
+  <p class="sit">${local?'נוגעים בכל שם ובוחרים לו קריקטורה.':U.me&&isOn(U.me)?(H()?'כל מי שנכנס מופיע כאן. כשכולם מוכנים, מתחילים.':'כל מי שנכנס מופיע כאן.'):'נוגעים בשם שלך ובוחרים את הקריקטורה שלך.'}</p>
   <div class="seats">${seatIds().map(p=>`<button data-seat="${p}" class="${isOn(p)?'':'off'} ${!local&&U.me===p?'me':''}">${av(p)}${nm(p)}<small>${!isOn(p)?(local?gx(p,'לא משחק היום','לא משחקת היום'):'עוד לא כאן'):!has(p)?'לבחור קריקטורה':!local&&U.me===p?'זה המכשיר שלי':'כאן'}</small></button>`).join('')}</div>
-  ${seatIds().length<8?'<button class="ghost" id="addSeat">להוסיף משתתף</button>':''}
-  <div class="card"><h3>כמה זמן נותנים לכל שלב</h3><div class="set" style="margin-top:10px">${[['rank','דירוג בסוד'],['guess','ניחוש ודיון']].map(([k,l])=>`<label>${l}<select id="t-${k}" data-time="${k}">${[1,2,3,4,5,7,10].map(m=>`<option value="${m}" ${t[k]===m?'selected':''}>${m===1?'דקה':m===2?'2 דקות':m+' דקות'}</option>`).join('')}</select></label>`).join('')}</div></div>
-  <button class="big" id="start" ${on.length<2?'disabled':''}>${on.length<2?'צריך לפחות שני משתתפים':`מתחילים, ${on.length} משתתפים`}</button>
+  ${H()&&seatIds().length<8?'<button class="ghost" id="addSeat">להוסיף משתתף</button>':''}
+  ${H()?`<div class="card"><h3>כמה זמן נותנים לכל שלב</h3><div class="set" style="margin-top:10px">${[['rank','דירוג בסוד'],['guess','ניחוש ודיון']].map(([k,l])=>`<label>${l}<select id="t-${k}" data-time="${k}">${[1,2,3,4,5,7,10].map(m=>`<option value="${m}" ${t[k]===m?'selected':''}>${m===1?'דקה':m===2?'2 דקות':m+' דקות'}</option>`).join('')}</select></label>`).join('')}</div></div>`:''}
+  ${H()?`<button class="big" id="start" ${on.length<2?'disabled':''}>${on.length<2?'צריך לפחות שני משתתפים':`מתחילים, ${on.length} משתתפים`}</button>`:U.me&&isOn(U.me)?'<p class="sit">המנחה תתחיל את המשחק כשכולם יהיו כאן.</p>':''}
   ${local||!(U.watch||HOSTLINK)?'':`<div class="row"><button class="${U.watch?'':'ghost'}" id="watch">${U.watch?'המכשיר הזה הוא לוח המנחה ✓ (לבטל)':'המכשיר שלי הוא לוח המנחה, בלי לשחק'}</button></div>`}
-  ${local?'':hint('agent.png','<b>איך כולם נכנסים?</b> שולחים לכולם את הקישור בוואטסאפ, וכל אחד פותח אותו בטלפון שלו. לא צריך הרשמה.')}`;
+  ${local||!H()?'':hint('agent.png','<b>איך כולם נכנסים?</b> שולחים לכולם את הקישור בוואטסאפ, וכל אחד פותח אותו בטלפון שלו. לא צריך הרשמה.')}`;
 }
 const PH={roll:'התור של',rank:'הדירוג בסוד של',discuss:'מה סומן אצל',guess:'הניחוש על',check:'',talk:'רגע האמת של'};
 function play(g){
@@ -195,7 +195,7 @@ function play(g){
       ${U.mode==='local'?`<button class="big" id="uncover">${nm(a)}, לדרג בסוד</button><p class="muted">מעבירים את הטלפון אל ${nm(a)}, וכל השאר לא מציצים.</p>${canRe?'<button class="ghost" id="reroll">לגלגל שוב (פעם אחת במשחק)</button>':''}`
       :hint('puzzled.jpg',`<b>עוד לא מדברים.</b> ${nm(a)} באמצע דירוג. בינתיים כדאי לחשוב לבד מה יהיה שם במקום הראשון.`,'fit')}`;
   }else if(g.phase==='discuss'){
-    const can=mine||U.watch||U.mode==='local'||timeUp();
+    const can=H();
     b=`<h2>הדירוג ננעל. עכשיו דנים</h2>${timer()}
       ${hint('laptop.png',mine&&U.mode==='online'?'<b>שומרים על פוקר פייס.</b> הקבוצה מנסה להבין מה סימנת. לא מאשרים ולא מכחישים.':`<b>מה לדעתכם סומן במקום הראשון, ומה באחרון?</b> מתווכחים בקול, לפי קו החשיבה של ${nm(a)}.`)}
       ${issue(i,1)}
@@ -207,7 +207,7 @@ function play(g){
     else if(turnIn)b=ranker(i,U.mode==='local'?`${nm(m)}, מה הדירוג של ${nm(a)}?`:`מה הדירוג של ${nm(a)}?`,`לא מה הכי חשוב לך. מה הכי חשוב ל${nm(a)}. מדברים בקול ומחליטים, ואז לוחצים "בדוק?".`,false,false);
     else b=`<h2>${m&&!mine?'הניחוש שלך נקלט':mine?'הקבוצה מנחשת אותך':'הקבוצה מנחשת'}</h2>${timer()}${hint('builders.png',`<b>${miss.length?`מחכים לעוד ${miss.length}`:'כולם לחצו על בדוק'}.</b> ${miss.length?'מדברים בקול ומחליטים ביחד. כל אחד לוחץ "בדוק?" בטלפון שלו.':(mine||U.mode==='local'?'הגיע הרגע לחשוף!':U.watch?`אפשר לבקש מ${nm(a)} ללחוץ "חשיפה!".`:`עכשיו ${nm(a)} ${gx(a,'לוחץ','לוחצת')} על חשיפה.`)}`)}
       <div class="who">${guessers().map(p=>`<span class="${rk(p)?'':'wait'}">${av(p)}${nm(p)}<br>${rk(p)?gx(p,'✓ ננעל','✓ ננעלה'):gx(p,'חושב…','חושבת…')}</span>`).join('')}</div>${issue(i,1)}
-      ${!miss.length&&(mine||U.mode==='local')?'<button class="big pulse" id="revealBtn">חשיפה!</button>':''}${miss.length&&miss.length<guessers().length&&(mine||U.watch||timeUp())?`<button class="ghost" id="closeGuess" style="width:100%">לחשוף בלי מי שחסר</button>`:''}`;
+      ${!miss.length&&(mine||U.mode==='local')?'<button class="big pulse" id="revealBtn">חשיפה!</button>':''}${miss.length&&miss.length<guessers().length&&H()?`<button class="ghost" id="closeGuess" style="width:100%">לחשוף בלי מי שחסר</button>`:''}`;
   }else if(g.phase==='check'){
     const r=roundRes(g.hist[g.hist.length-1]);
     if(!r)b='<h2>בודקים התאמות…</h2>';
@@ -277,7 +277,7 @@ function result(g,i,r){
   <div class="card"><h3>כמה כל אחד הכיר את ${nm(r.active)}</h3><div class="match">${r.list.map(x=>`<div>${av(x.p)}<div>${nm(x.p)} ${x.dbl?'<span class="tag">כפול</span>':''}<div class="bar"><i style="width:${x.pct}%"></i></div></div><strong>${x.pts} נק׳</strong></div>`).join('')}</div>
   <p class="muted">כל מילה במקום הנכון שווה נקודה. הקבוצה קראה את ${nm(r.active)} ב־${r.known}%.</p></div>
   </div><div><div class="top">${av(r.active)}<h2 style="flex:1">הטופ 5 של ${nm(r.active)}</h2></div><p class="muted">${esc(i.t)}: ${esc(i.a)}</p>${reveal(i,r,5)}
-  <button class="big" id="toTalk">לרגע האמת</button></div></div>`;
+  ${H()?'<button class="big" id="toTalk">לרגע האמת</button>':'<p class="muted">המנחה תעביר לרגע האמת.</p>'}</div></div>`;
 }
 function talk(g,i,mine){
   const r=roundRes(g.hist[g.hist.length-1]);if(!r)return '';
@@ -307,8 +307,8 @@ function end(){
   const left=0,rules=g.rules||[];
   return `<h1>מי הכי מכיר את מי</h1><div class="awards">${aw.map(([l,xs,s])=>`<div class="card"><span class="tag">${l}</span><div>${xs.slice(0,3).map(x=>av(x.p)).join('')}</div><strong>${andList(xs.map(x=>nm(x.p)))}</strong><span class="muted">${s}</span></div>`).join('')}</div>
   ${board()}<div class="card"><h3>חוקי הבית של נענע</h3>${rules.length?`<ul class="opts">${rules.map(r=>`<li><b>${esc(r.t)}</b><br><span class="muted">${esc(iss(r.id).t)}</span></li>`).join('')}</ul><p class="muted">בישיבת ההנהלה הבאה בוחרים שניים ומתחילים מהם.</p><button class="ghost" id="copy">להעתיק את הכללים</button> <span class="muted" id="copied" role="status"></span>`:'<p class="muted">לא נבחרו כללים הפעם.</p>'}</div>
-  ${left?`<div class="card"><h3>סבב בונוס</h3><p class="muted">נשארו ${left} חפיסות בקובייה. מי עולה?</p><div class="who">${g.order.map(p=>`<button class="ghost" data-bonus="${p}">${nm(p)}</button>`).join('')}</div></div>`:''}
-  <button class="big" id="newGame">משחק חדש</button>`;
+  ${left&&H()?`<div class="card"><h3>סבב בונוס</h3><p class="muted">נשארו ${left} חפיסות בקובייה. מי עולה?</p><div class="who">${g.order.map(p=>`<button class="ghost" data-bonus="${p}">${nm(p)}</button>`).join('')}</div></div>`:''}
+  ${H()?'<button class="big" id="newGame">משחק חדש</button>':''}`;
 }
 
 /* ---------- moves ---------- */
@@ -375,16 +375,16 @@ function seatDlg(p,reset){
   <label class="muted" for="seatName">השם</label><input type="text" id="seatName" maxlength="24" value="${esc(ds.n)}">
   <div class="pick">${CHARS.map((_,c)=>{const q=by(c);return `<button data-char="${c}" aria-label="קריקטורה ${c+1}${q?', נבחרה: '+nm(q):''}" aria-pressed="${ds.c===c}" ${q&&!local?'disabled':''}>${svg(c)}${q?nm(q):''}</button>`}).join('')}</div>
   <button class="big" id="seatOk" ${ds.c==null&&+p.slice(1)<6?'disabled':''}>${local?'לשמור':'זה אני, נכנסים'}</button>
-  ${isOn(p)?`<div class="row"><button class="ghost" id="seatOff">${local?gx(p,'לא משחק היום','לא משחקת היום'):'להוציא מהמשחק'}</button></div>`:''}</div></div>`;
+  ${isOn(p)&&H()?`<div class="row"><button class="ghost" id="seatOff">${local?gx(p,'לא משחק היום','לא משחקת היום'):'להוציא מהמשחק'}</button></div>`:''}</div></div>`;
 }
 function menu(ask){
   const g=D.game,run=U.mode&&g&&g.phase!=='lobby';
   dlg.innerHTML=`<div class="dlg" id="bg"><div role="dialog" aria-modal="true" aria-label="ניקוד ותפריט"><div class="top"><h2>ניקוד ותפריט</h2><button class="ghost" id="x">סגירה</button></div>
   ${run?board()||'<p class="muted">עוד אין ניקוד. הוא יופיע אחרי הסבב הראשון.</p>':''}
   ${ask?`<div class="card"><p><b>${{skip:'לדלג על התור הזה?',lobby:'לסיים את המשחק ולחזור לרשימת המשתתפים? הניקוד והכללים יימחקו אצל כולם.',wipe:'לאפס הכל? גם הקריקטורות והשמות יימחקו אצל כולם.'}[ask]}</b></p><div class="row"><button id="yes" data-do="${ask}">כן</button><button class="ghost" id="no">ביטול</button></div></div>`
-  :`<div class="row">${run&&g.phase!=='end'?'<button class="ghost" data-ask="skip">לדלג על התור הזה</button>':''}${run?'<button class="ghost" data-ask="lobby">חזרה לרשימת המשתתפים</button>':''}
+  :!H()?'':`<div class="row">${run&&g.phase!=='end'?'<button class="ghost" data-ask="skip">לדלג על התור הזה</button>':''}${run?'<button class="ghost" data-ask="lobby">חזרה לרשימת המשתתפים</button>':''}
   ${U.mode?'<button class="ghost" data-ask="wipe">איפוס מלא</button><button class="ghost" id="back">להחליף צורת משחק</button>':''}</div>`}
-  <button class="ghost" id="demoMenu" style="width:100%;margin-top:10px">הדמיה לבדיקה: לוח מנחה ושישה טלפונים</button>
+  ${H()?'<button class="ghost" id="demoMenu" style="width:100%;margin-top:10px">הדמיה לבדיקה: לוח מנחה ושישה טלפונים</button>':''}
   ${howto()}</div></div>`;
 }
 const close=()=>{dlg.innerHTML='';ds=null};
@@ -393,10 +393,11 @@ const close=()=>{dlg.innerHTML='';ds=null};
 function setMode(m){U.mode=m;err='';lastRoll=null;lastKey='';if(m==='local')D=L;else{D=N;if(db)subscribe();else if(dbState==='wait')setTimeout(()=>{if(!db&&dbState==='wait'){dbState='slow';render()}},10000)}persist();render()}
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const g=D.game,d=b.dataset;
+  if(!H()&&['addSeat','start','toGuess','more','closeGuess','toTalk','newGame','saveRule','peek','demoMenu'].includes(b.id))return;
   if(d.seat)return seatDlg(d.seat,true);
-  if(d.ask)return menu(d.ask);
+  if(d.ask)return H()?menu(d.ask):undefined;
   if(d.opt!==undefined){const o=+d.opt,at=U.pick.indexOf(o);at>-1?U.pick.splice(at,1):U.pick.length<iss(D.game.issue).o.length&&U.pick.push(o);persist();return render()}
-  if(d.bonus)return patch({phase:'roll',bonus:true,active:d.bonus,round:g.round+1,issue:null,ends:0});
+  if(d.bonus&&!H())return;if(d.bonus)return patch({phase:'roll',bonus:true,active:d.bonus,round:g.round+1,issue:null,ends:0});
   ({demoBtn:()=>{window.startDemoShell&&window.startDemoShell(true)},mOnline:()=>setMode('online'),mLocal:()=>setMode('local'),back:()=>setMode(null),
     addSeat:()=>{const p='p'+seatIds().length;seatDlg(p,true)},start:newGame,
     watch:()=>{U.watch=!U.watch;if(U.mode==='online')write(U.watch?'set':'del','seats/host',{at:Date.now()});persist();render()},
@@ -415,6 +416,7 @@ function joinDlg(){
   dlg.innerHTML=`<div class="dlg" id="bg"><div role="dialog" aria-modal="true" aria-label="הצטרפות"><div class="top"><h2>מי אני?</h2><button class="ghost" id="x">סגירה</button></div><div class="seats">${seatIds().map(p=>`<button data-seat="${p}" class="${isOn(p)?'':'off'}">${av(p)}${nm(p)}</button>`).join('')}</div></div></div>`;
 }
 app.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.time&&!H())return;
   if(t.dataset.time){U.times={...TIMES,...U.times,[t.dataset.time]:+t.value};persist()}
   if(t.id==='dblChk')U.dbl=t.checked;
   if(t.dataset.rule!==undefined){const k=+t.dataset.rule;if(t.checked){if(U.sel.length>=2){t.checked=false;return}U.sel.push(k)}else U.sel.splice(U.sel.indexOf(k),1)}});
@@ -426,7 +428,7 @@ dlg.addEventListener('click',e=>{
   if(b.id==='x')return close();if(b.id==='no')return menu();
   if(b.id==='demoMenu'){close();return window.startDemoShell&&window.startDemoShell()}
   if(d.seat)return seatDlg(d.seat,true);
-  if(d.ask)return menu(d.ask);
+  if(d.ask)return H()?menu(d.ask):undefined;
   if(b.id==='back'){close();return setMode(null)}
   if(d.char!==undefined){ds.c=+d.char;return seatDlg(ds.p)}
   if(b.id==='seatOk'){
@@ -436,6 +438,7 @@ dlg.addEventListener('click',e=>{
     write('set','seats/'+p,{n,c:c??null,on:true});
     const g=D.game;if(g&&g.phase!=='lobby'&&g.order&&!g.order.includes(p))patch({order:[...g.order,p]});
     persist();close();return render()}
+  if(b.id==='seatOff'&&!H())return;
   if(b.id==='seatOff'){const p=ds.p;write('set','seats/'+p,{...seat(p),on:false});if(U.me===p)U.me=null;persist();close();return render()}
   if(d.do){close();
     if(d.do==='skip')nextTurn(true);
