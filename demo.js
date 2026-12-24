@@ -48,7 +48,7 @@ function shell(){
   <button class="big" id="dPlay">▶ סרטון הדגמה: סבב שלם שמתנגן לבד</button>
   <div class="ctl"><button id="dAuto">כולם מדרגים אקראית</button><button class="ghost" id="dReveal">חשיפה בשם מי שבתור</button><button class="ghost" id="dAll">להציג את כל המסכים ביחד</button><button class="ghost" id="dReset">להתחיל את ההדמיה מחדש</button></div>
   <div class="bar"><div class="cap" id="cap" role="status" hidden></div><div class="tabs" id="tabs">${SEATS.map(([id,n])=>`<button data-v="${id}">${esc(n)}</button>`).join('')}</div></div>
-  <div class="frames" id="frames">${SEATS.map(([id,n])=>`<div data-f="${id}"><b>${esc(n)}</b><iframe title="${esc(n)}" src="index.html#demo-${id}"></iframe></div>`).join('')}</div>
+  <div class="frames" id="frames">${SEATS.map(([id,n])=>`<div data-f="${id}"><b>${esc(n)}</b><iframe title="${esc(n)}" src="index.html${esc(location.search)}#demo-${id}"></iframe></div>`).join('')}</div>
   <p class="muted"><a href="#" id="dBack">חזרה למשחק</a></p></div>`;
   document.querySelectorAll('[data-f]').forEach(d=>frames[d.dataset.f]=d.querySelector('iframe'));
   const mb=document.getElementById('menuBtn');if(mb)mb.style.display='none';
