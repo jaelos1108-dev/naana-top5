@@ -212,7 +212,7 @@ function play(g){
     const r=roundRes(g.hist[g.hist.length-1]);
     if(!r)b='<h2>בודקים התאמות…</h2>';
     else if(U.checking)return join+celebrate(r);
-    else return join+result(g,i,r)+(U.watch&&U.mode==='online'?panel(g):'');
+    else return join+(HB()?`<button class="big" id="toTalk">לרגע האמת</button>${htable(r,i)}`:'')+result(g,i,r)+(HB()?panel(g):'');
   }else if(g.phase==='talk')b=talk(g,i,mine);
   return `${join}<div class="play ${g.phase==='roll'||U.rolling?'':'small'}">${stage}<div>${b}</div></div>${U.watch&&U.mode==='online'?panel(g):''}`;
 }
@@ -266,6 +266,16 @@ function compare(r,i){
   return `<div class="card"><h3>הקלפים של כולם מול ${nm(r.active)}</h3><p><b>${nm(r.active)}:</b> ${r.sec.map((o,pos)=>`${pos+1}. ${esc(i.o[o])}`).join(' · ')}</p>
   <div class="cmpl">${r.list.map(x=>`<div>${av(x.p)}<div><b>${nm(x.p)}</b> <span class="muted">${x.pts} נק׳</span><div class="chips2">${r.sec.map((_,pos)=>cell(x,pos)).join('')}</div></div></div>`).join('')}</div></div>`;
 }
+const HB=()=>U.watch&&U.mode==='online';
+function htable(r,i){
+  const hit=pos=>r.list.filter(x=>x.o[pos]===r.sec[pos]).length;
+  return `<div class="card htab"><div class="hg" style="--n:${r.sec.length}"><div></div>${r.sec.map((_,pos)=>`<div class="hh">מקום ${pos+1}</div>`).join('')}
+  <div class="hn"><b>${nm(r.active)}</b></div>${r.sec.map(o=>`<div class="ha">${esc(i.o[o])}</div>`).join('')}
+  <div class="hl"></div>
+  ${r.list.map(x=>`<div class="hn">${nm(x.p)}<small>${x.pts} נק׳</small></div>${r.sec.map((_,pos)=>{const ok=x.o[pos]===r.sec[pos];return `<div class="${ok?'hy':'hx'}">${esc(i.o[x.o[pos]])}</div>`}).join('')}`).join('')}
+  <div class="hn hc">פגעו במקום</div>${r.sec.map((_,pos)=>`<div class="hc">${hit(pos)}/${r.list.length}</div>`).join('')}</div>
+  <p class="muted hk"><span class="hy">&nbsp;</span> במקום הנכון &nbsp; <span class="hx">&nbsp;</span> לא במקום</p></div>`;
+}
 function result(g,i,r){
   const w=r.win,top=w[0],zero=!top||top.base===0;
   const conf=U.fresh2&&!zero?Array.from({length:26},(_,k)=>`<i class="conf" style="right:${(k*37)%100}%;background:${['#fff','#ffd84a','#15201a','#d8f08a'][k%4]};animation-delay:${(k%9)*.12}s"></i>`).join(''):'';
@@ -277,20 +287,19 @@ function result(g,i,r){
   <div class="card"><h3>כמה כל אחד הכיר את ${nm(r.active)}</h3><div class="match">${r.list.map(x=>`<div>${av(x.p)}<div>${nm(x.p)} ${x.dbl?'<span class="tag">כפול</span>':''}<div class="bar"><i style="width:${x.pct}%"></i></div></div><strong>${x.pts} נק׳</strong></div>`).join('')}</div>
   <p class="muted">כל מילה במקום הנכון שווה נקודה. הקבוצה קראה את ${nm(r.active)} ב־${r.known}%.</p></div>
   </div><div><div class="top">${av(r.active)}<h2 style="flex:1">הטופ 5 של ${nm(r.active)}</h2></div><p class="muted">${esc(i.t)}: ${esc(i.a)}</p>${reveal(i,r,5)}
-  ${H()?'<button class="big" id="toTalk">לרגע האמת</button>':'<p class="muted">המנחה תעביר לרגע האמת.</p>'}</div></div>`;
+  ${HB()?'':H()?'<button class="big" id="toTalk">לרגע האמת</button>':'<p class="muted">המנחה תעביר לרגע האמת.</p>'}</div></div>`;
 }
 function talk(g,i,mine){
   const r=roundRes(g.hist[g.hist.length-1]);if(!r)return '';
   const far=r.list[r.list.length-1],last=g.bonus||g.order.every(p=>p===g.active||g.hist.some(h=>h.active===p)),host=U.mode==='online'&&!!D.seats.host,edit=U.mode==='local'||U.watch;
-  return `<h2>רגע האמת</h2><div class="card"><ol class="steps">
+  const S=`<div class="card"><ol class="steps">
   <li><span><b>${nm(r.active)}, משפט אחד:</b> ${gx(r.active,'למה בחרת','למה בחרת')} דווקא "${esc(i.o[r.sec[0]])}" במקום הראשון? ומשפט שני: למה "${esc(i.o[r.sec[r.sec.length-1]])}" במקום האחרון?</span></li>
   <li><span>${far?`הניחוש של <b>${nm(far.p)}</b> היה הכי רחוק, ולכן משם מגיעה שאלה אחת אל ${nm(r.active)}.`:''}</span></li>
   <li><span><b>שאלה לכל השולחן:</b> ${esc(i.d)}</span></li></ol>
-  <p class="muted">אם מישהו מתגונן: "זה מה שהדירוג שלך אמר. זה לא פסק דין, זו מראה."</p></div>
-  <div class="card rules">${hint('sign.png','<h3>כלל בית מהקלפים האלה</h3><p class="muted">כלל עובר רק אם אפשר לומר אותו בישיבת הנהלה בלי להסביר.</p>')}
+  <p class="muted">אם מישהו מתגונן: "זה מה שהדירוג שלך אמר. זה לא פסק דין, זו מראה."</p></div>`,RU=`  <div class="card rules">${hint('sign.png','<h3>כלל בית מהקלפים האלה</h3><p class="muted">כלל עובר רק אם אפשר לומר אותו בישיבת הנהלה בלי להסביר.</p>')}
   ${edit?`<p>${i.r.length?'בוחרים עד שניים, או כותבים ניסוח משלכם.':'כותבים כלל אחד שקשור למילה שבמקום הראשון.'}</p>${i.r.map((t,k)=>`<label><input type="checkbox" id="r${k}" data-rule="${k}" ${U.sel.includes(k)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<input type="text" id="ownRule" placeholder="ניסוח משלכם" aria-label="ניסוח משלכם" maxlength="90">`
-   :`<ul class="opts">${i.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${host?'מחליטים ביחד. המנחה רושמת את הכלל ומאשרת לעבור לשחקן הבא.':'כדי לעבור לשחקן הבא, המנחה צריכה לפתוח את לוח המנחה בטלפון שלה.'}</p>`}</div>
-  ${edit?`<button class="big" id="saveRule">${last?'לסיכום המשחק':U.watch?'לאשר ולעבור לשחקן הבא':'לשמור ולעבור לתור הבא'}</button>`:''}`;
+   :`<ul class="opts">${i.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${host?'מחליטים ביחד. המנחה רושמת את הכלל ומאשרת לעבור לשחקן הבא.':'כדי לעבור לשחקן הבא, המנחה צריכה לפתוח את לוח המנחה בטלפון שלה.'}</p>`}</div>`,BT=`${edit?`<button class="big" id="saveRule">${last?'לסיכום המשחק':U.watch?'לאשר ולעבור לשחקן הבא':'לשמור ולעבור לתור הבא'}</button>`:''}`;
+  return HB()?`<h2>רגע האמת</h2>${RU}${BT}${htable(r,i)}${S}`:`<h2>רגע האמת</h2>${S}${RU}${BT}`;
 }
 function board(){
   const t=totals().sort((a,b)=>b.pts-a.pts);if(!t.some(x=>x.pts))return '';
