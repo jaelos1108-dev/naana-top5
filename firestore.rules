@@ -1,0 +1,11 @@
+rules_version = '2';
+// The rules that are actually live are in the Firebase console, with the room key in place of ROOM_KEY.
+// The key is never written in this public repository: it travels only in the game link (#k=...).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /rooms/{room}/{coll}/{id} {
+      allow get, write: if room == 'ROOM_KEY' && coll in ['game', 'seats', 'ranks'];
+      allow list: if room == 'ROOM_KEY' && coll in ['seats', 'ranks'];
+    }
+  }
+}
