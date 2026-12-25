@@ -36,7 +36,7 @@ function demoAuto(){
 const LS='naana-top5-v2',CHECK_ROW=900,CHECK_MS=5200;
 const $=id=>document.getElementById(id),app=$('app'),dlg=$('dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const HAND=5;
+const HAND=5;const grow=t=>{t.style.height='auto';t.style.height=Math.max(72,t.scrollHeight+4)+'px'};
 function mkDeal(order){const ws=shuffle(WORDS.map((_,k)=>k)),deal={};order.forEach((p,n)=>{deal[p]=[...Array(HAND).keys()].map(j=>ws[(n*HAND+j)%ws.length])});return deal}
 const iss=id=>{const g=D.game||{},n=Math.max(0,(g.order||[]).indexOf(id)),ws=(g.deal&&g.deal[id])||[...Array(HAND).keys()].map(j=>(n*HAND+j)%WORDS.length);
   return{id,t:'הקלפים של '+seat(id).n,s:'מה הכי חשוב לך בעבודה, בעדיפות עליונה? ומה הכי פחות?',a:'1 = הכי חשוב לי',b:HAND+' = הכי פחות חשוב לי',o:ws.map(k=>WORDS[k%WORDS.length]),
@@ -136,7 +136,7 @@ function render(){
   const out=(err?`<div class="note" role="alert">${esc(err)}</div>`:'')+v;
   if(out!==html){
     const f=document.activeElement,id=f&&f.id,at=f&&f.selectionStart;
-    app.innerHTML=html=out;[0,1,2].forEach(k=>{const e=$('own'+k);if(e)e.value=U.own[k]||''});
+    app.innerHTML=html=out;[0,1,2].forEach(k=>{const e=$('own'+k);if(e){e.value=U.own[k]||'';grow(e)}});
     if(id&&$(id)&&app.contains($(id))){$(id).focus({preventScroll:true});try{$(id).setSelectionRange(at,at)}catch(e){}}
   }
   tick();
@@ -429,7 +429,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.time){U.times={...TIMES,...U.times,[t.dataset.time]:+t.value};persist()}
   if(t.id==='dblChk')U.dbl=t.checked;
   if(t.dataset.rule!==undefined){const k=+t.dataset.rule;if(t.checked){if(U.sel.length>=2){t.checked=false;return}U.sel.push(k)}else U.sel.splice(U.sel.indexOf(k),1)}});
-app.addEventListener('input',e=>{if(/^own[0-2]$/.test(e.target.id))U.own[+e.target.id.slice(3)]=e.target.value});
+app.addEventListener('input',e=>{if(/^own[0-2]$/.test(e.target.id)){U.own[+e.target.id.slice(3)]=e.target.value;grow(e.target)}});
 $('menuBtn').onclick=()=>menu();
 dlg.addEventListener('input',e=>{if(e.target.id==='seatName'&&ds)ds.n=e.target.value});
 dlg.addEventListener('click',e=>{
