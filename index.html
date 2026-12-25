@@ -35,7 +35,7 @@ button.pulse{animation:pulse 1.2s ease-in-out infinite}
 .muted{color:var(--soft);font-size:15px}
 .sit{font-size:19px;margin:8px 0}
 .note{background:#fff6d6;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:16px}
-input[type=text],select{font:inherit;font-size:17px;width:100%;min-height:48px;border-radius:12px;border:2px solid var(--g3);background:#fff;color:var(--ink);padding:8px 12px}
+input[type=text],select,textarea{font:inherit;font-size:17px;width:100%;min-height:48px;border-radius:12px;border:2px solid var(--g3);background:#fff;color:var(--ink);padding:8px 12px}
 .av{display:inline-block;border-radius:50%;background:var(--g4);overflow:hidden;flex:none;width:44px;height:44px;vertical-align:middle}
 .av svg{display:block;width:100%;height:100%}
 .av i{display:grid;place-items:center;height:100%;font:400 20px "Secular One",Rubik,sans-serif;color:#10331d}
@@ -84,6 +84,8 @@ input[type=text],select{font:inherit;font-size:17px;width:100%;min-height:48px;b
 .issue .num{color:var(--deep);font-weight:700;font-size:15px}
 .opts{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .opts li{background:#fff;border-radius:12px;padding:10px 14px;line-height:1.35}
+textarea{min-height:130px;resize:vertical;line-height:1.4;display:block;margin-top:8px}
+.rt{white-space:pre-wrap;overflow-wrap:anywhere}
 .cards{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;perspective:800px}
 .cards li{min-height:86px;display:grid;place-items:center;text-align:center;font:400 19px/1.2 "Secular One",Rubik,sans-serif;background:#fff;border:3px solid var(--g3);border-radius:16px;padding:12px 10px;box-shadow:0 4px 10px #00703a1f;animation:flipin .6s cubic-bezier(.2,.9,.3,1.2) both}
 .cards li:nth-child(2){animation-delay:.12s}.cards li:nth-child(3){animation-delay:.24s}.cards li:nth-child(4){animation-delay:.36s}.cards li:nth-child(5){animation-delay:.48s}
@@ -198,10 +200,10 @@ details summary{cursor:pointer;color:var(--deep);font-weight:500;min-height:44px
 <div id="dlg"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=5"></script>
-<script src="demo.js?v=5"></script>
-<script src="chars.js?v=5"></script>
-<script src="issues.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="demo.js?v=6"></script>
+<script src="chars.js?v=6"></script>
+<script src="issues.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

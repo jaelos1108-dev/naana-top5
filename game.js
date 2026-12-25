@@ -297,7 +297,7 @@ function talk(g,i,mine){
   <li><span>${far?`הניחוש של <b>${nm(far.p)}</b> היה הכי רחוק, ולכן משם מגיעה שאלה אחת אל ${nm(r.active)}.`:''}</span></li>
   <li><span><b>שאלה לכל השולחן:</b> ${esc(i.d)}</span></li></ol>
   <p class="muted">אם מישהו מתגונן: "זה מה שהדירוג שלך אמר. זה לא פסק דין, זו מראה."</p></div>`,RU=`  <div class="card rules">${hint('sign.png','<h3>כלל בית מהקלפים האלה</h3><p class="muted">כלל עובר רק אם אפשר לומר אותו בישיבת הנהלה בלי להסביר.</p>')}
-  ${edit?`<p>${i.r.length?'בוחרים עד שניים, או כותבים ניסוח משלכם.':'כותבים כלל אחד שקשור למילה שבמקום הראשון.'}</p>${i.r.map((t,k)=>`<label><input type="checkbox" id="r${k}" data-rule="${k}" ${U.sel.includes(k)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<input type="text" id="ownRule" placeholder="ניסוח משלכם" aria-label="ניסוח משלכם" maxlength="90">`
+  ${edit?`<p>${i.r.length?'בוחרים עד שניים, או כותבים ניסוח משלכם.':'כותבים כלל אחד שקשור למילה שבמקום הראשון.'}</p>${i.r.map((t,k)=>`<label><input type="checkbox" id="r${k}" data-rule="${k}" ${U.sel.includes(k)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<textarea id="ownRule" rows="5" placeholder="ניסוח משלכם: ההחלטה שהגעתם אליה" aria-label="ניסוח משלכם" maxlength="1500"></textarea>`
    :`<ul class="opts">${i.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${host?'מחליטים ביחד. המנחה רושמת את הכלל ומאשרת לעבור לשחקן הבא.':'כדי לעבור לשחקן הבא, המנחה צריכה לפתוח את לוח המנחה בטלפון שלה.'}</p>`}</div>`,BT=`${edit?`<button class="big" id="saveRule">${last?'לסיכום המשחק':U.watch?'לאשר ולעבור לשחקן הבא':'לשמור ולעבור לתור הבא'}</button>`:''}`;
   return HB()?`<h2>רגע האמת</h2>${RU}${BT}${htable(r,i)}${S}`:`<h2>רגע האמת</h2>${S}${RU}${BT}`;
 }
@@ -315,7 +315,7 @@ function end(){
   if(kn.length>1&&kn[0].known>kn[kn.length-1].known){add('הספר הפתוח',[kn[0]],`הקבוצה קראה נכון ${kn[0].known}%`);const z=kn[kn.length-1];add('ההפתעה של היום',[z],`הקבוצה קראה נכון ${z.known}%. שווה להכיר יותר.`)}
   const left=0,rules=g.rules||[];
   return `<h1>מי הכי מכיר את מי</h1><div class="awards">${aw.map(([l,xs,s])=>`<div class="card"><span class="tag">${l}</span><div>${xs.slice(0,3).map(x=>av(x.p)).join('')}</div><strong>${andList(xs.map(x=>nm(x.p)))}</strong><span class="muted">${s}</span></div>`).join('')}</div>
-  ${board()}<div class="card"><h3>חוקי הבית של נענע</h3>${rules.length?`<ul class="opts">${rules.map(r=>`<li><b>${esc(r.t)}</b><br><span class="muted">${esc(iss(r.id).t)}</span></li>`).join('')}</ul><p class="muted">בישיבת ההנהלה הבאה בוחרים שניים ומתחילים מהם.</p><button class="ghost" id="copy">להעתיק את הכללים</button> <span class="muted" id="copied" role="status"></span>`:'<p class="muted">לא נבחרו כללים הפעם.</p>'}</div>
+  ${board()}<div class="card"><h3>חוקי הבית של נענע</h3>${rules.length?`<ul class="opts">${rules.map(r=>`<li><b class="rt">${esc(r.t)}</b><br><span class="muted">${esc(iss(r.id).t)}</span></li>`).join('')}</ul><p class="muted">בישיבת ההנהלה הבאה בוחרים שניים ומתחילים מהם.</p><button class="ghost" id="copy">להעתיק את הכללים</button> <span class="muted" id="copied" role="status"></span>`:'<p class="muted">לא נבחרו כללים הפעם.</p>'}</div>
   ${left&&H()?`<div class="card"><h3>סבב בונוס</h3><p class="muted">נשארו ${left} חפיסות בקובייה. מי עולה?</p><div class="who">${g.order.map(p=>`<button class="ghost" data-bonus="${p}">${nm(p)}</button>`).join('')}</div></div>`:''}
   ${H()?'<button class="big" id="newGame">משחק חדש</button>':''}`;
 }
