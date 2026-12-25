@@ -84,7 +84,10 @@ input[type=text],select,textarea{font:inherit;font-size:17px;width:100%;min-heig
 .issue .num{color:var(--deep);font-weight:700;font-size:15px}
 .opts{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .opts li{background:#fff;border-radius:12px;padding:10px 14px;line-height:1.35}
-textarea{min-height:130px;resize:vertical;line-height:1.4;display:block;margin-top:8px}
+textarea{min-height:72px;resize:vertical;line-height:1.4;display:block}
+.rules label.ownl{cursor:text;align-items:center;padding:8px 10px}
+.ownl textarea{flex:1;margin:0}
+.ownl .on{flex:none;width:30px;height:30px;border-radius:50%;background:var(--g3);color:#fff;font-weight:700;display:grid;place-items:center}
 .rt{white-space:pre-wrap;overflow-wrap:anywhere}
 .cards{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:10px;perspective:800px}
 .cards li{min-height:86px;display:grid;place-items:center;text-align:center;font:400 19px/1.2 "Secular One",Rubik,sans-serif;background:#fff;border:3px solid var(--g3);border-radius:16px;padding:12px 10px;box-shadow:0 4px 10px #00703a1f;animation:flipin .6s cubic-bezier(.2,.9,.3,1.2) both}
@@ -200,10 +203,10 @@ details summary{cursor:pointer;color:var(--deep);font-weight:500;min-height:44px
 <div id="dlg"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="config.js?v=6"></script>
-<script src="demo.js?v=6"></script>
-<script src="chars.js?v=6"></script>
-<script src="issues.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="demo.js?v=7"></script>
+<script src="chars.js?v=7"></script>
+<script src="issues.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>

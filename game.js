@@ -48,7 +48,7 @@ const TIMES={rank:4,discuss:3,guess:10};
 let D={game:null,seats:{},ranks:{}},db=null,dbState='wait',err='';
 /* U: this device only */
 let hostW=0;const H=()=>U.mode==='local'||U.watch;const HOSTLINK=/[?&]host(=|&|$)/.test(location.search);
-let U={mode:null,me:null,watch:false,pick:[],pickKey:'',dbl:false,sel:[],own:'',cover:''};
+let U={mode:null,me:null,watch:false,pick:[],pickKey:'',dbl:false,sel:[],own:['','',''],cover:''};
 let L={game:null,seats:{},ranks:{}};
 const persist=()=>{if(DEMO)return;try{localStorage.setItem(LS,JSON.stringify({U,L}))}catch(e){}};
 let chain=Promise.resolve();
@@ -136,14 +136,14 @@ function render(){
   const out=(err?`<div class="note" role="alert">${esc(err)}</div>`:'')+v;
   if(out!==html){
     const f=document.activeElement,id=f&&f.id,at=f&&f.selectionStart;
-    app.innerHTML=html=out;if($('ownRule'))$('ownRule').value=U.own;
+    app.innerHTML=html=out;[0,1,2].forEach(k=>{const e=$('own'+k);if(e)e.value=U.own[k]||''});
     if(id&&$(id)&&app.contains($(id))){$(id).focus({preventScroll:true});try{$(id).setSelectionRange(at,at)}catch(e){}}
   }
   tick();
 }
 function onPhase(g){
   U.fresh=true;clearTimeout(U.ft);U.ft=setTimeout(()=>{U.fresh=false},900);
-  U.sel=[];U.own='';U.checking=false;
+  U.sel=[];U.own=['','',''];U.checking=false;
   if(g.phase==='check'){const seen=Date.now()-(g.at||0)>20000;if(!seen){U.checking=true;U.row=0;U.t0=Date.now()}}
 }
 function home(){
@@ -296,9 +296,9 @@ function talk(g,i,mine){
   <li><span><b>${nm(r.active)}, משפט אחד:</b> ${gx(r.active,'למה בחרת','למה בחרת')} דווקא "${esc(i.o[r.sec[0]])}" במקום הראשון? ומשפט שני: למה "${esc(i.o[r.sec[r.sec.length-1]])}" במקום האחרון?</span></li>
   <li><span>${far?`הניחוש של <b>${nm(far.p)}</b> היה הכי רחוק, ולכן משם מגיעה שאלה אחת אל ${nm(r.active)}.`:''}</span></li>
   <li><span><b>שאלה לכל השולחן:</b> ${esc(i.d)}</span></li></ol>
-  <p class="muted">אם מישהו מתגונן: "זה מה שהדירוג שלך אמר. זה לא פסק דין, זו מראה."</p></div>`,RU=`  <div class="card rules">${hint('sign.png','<h3>כלל בית מהקלפים האלה</h3><p class="muted">כלל עובר רק אם אפשר לומר אותו בישיבת הנהלה בלי להסביר.</p>')}
-  ${edit?`<p>${i.r.length?'בוחרים עד שניים, או כותבים ניסוח משלכם.':'כותבים כלל אחד שקשור למילה שבמקום הראשון.'}</p>${i.r.map((t,k)=>`<label><input type="checkbox" id="r${k}" data-rule="${k}" ${U.sel.includes(k)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<textarea id="ownRule" rows="5" placeholder="ניסוח משלכם: ההחלטה שהגעתם אליה" aria-label="ניסוח משלכם" maxlength="1500"></textarea>`
-   :`<ul class="opts">${i.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${host?'מחליטים ביחד. המנחה רושמת את הכלל ומאשרת לעבור לשחקן הבא.':'כדי לעבור לשחקן הבא, המנחה צריכה לפתוח את לוח המנחה בטלפון שלה.'}</p>`}</div>`,BT=`${edit?`<button class="big" id="saveRule">${last?'לסיכום המשחק':U.watch?'לאשר ולעבור לשחקן הבא':'לשמור ולעבור לתור הבא'}</button>`:''}`;
+  <p class="muted">אם מישהו מתגונן: "זה מה שהדירוג שלך אמר. זה לא פסק דין, זו מראה."</p></div>`,RU=`  <div class="card rules">${hint('sign.png','<h3>תובנות והרגלים לאימוץ</h3><p class="muted">כל שורה עוברת רק אם אפשר לומר אותה בישיבת הנהלה בלי להסביר.</p>')}
+  ${edit?`<p>${i.r.length?'בוחרים עד שניים, או רושמים עד 3 תובנות והרגלים משלכם.':'רושמים עד 3 תובנות או הרגלים חדשים לאימוץ.'}</p>${i.r.map((t,k)=>`<label><input type="checkbox" id="r${k}" data-rule="${k}" ${U.sel.includes(k)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<div class="own3">${[0,1,2].map(k=>`<label class="ownl"><span class="on">${k+1}</span><textarea id="own${k}" rows="2" maxlength="600" placeholder="תובנה או הרגל חדש לאימוץ" aria-label="שורה ${k+1}: תובנה או הרגל חדש לאימוץ"></textarea></label>`).join('')}</div>`
+   :`<ul class="opts">${i.r.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${host?'מחליטים ביחד. המנחה רושמת את התובנות ומאשרת לעבור לשחקן הבא.':'כדי לעבור לשחקן הבא, המנחה צריכה לפתוח את לוח המנחה בטלפון שלה.'}</p>`}</div>`,BT=`${edit?`<button class="big" id="saveRule">${last?'לסיכום המשחק':U.watch?'לאשר ולעבור לשחקן הבא':'לשמור ולעבור לתור הבא'}</button>`:''}`;
   return HB()?`<h2>רגע האמת</h2>${RU}${BT}${htable(r,i)}${S}`:`<h2>רגע האמת</h2>${S}${RU}${BT}`;
 }
 function board(){
@@ -315,7 +315,7 @@ function end(){
   if(kn.length>1&&kn[0].known>kn[kn.length-1].known){add('הספר הפתוח',[kn[0]],`הקבוצה קראה נכון ${kn[0].known}%`);const z=kn[kn.length-1];add('ההפתעה של היום',[z],`הקבוצה קראה נכון ${z.known}%. שווה להכיר יותר.`)}
   const left=0,rules=g.rules||[];
   return `<h1>מי הכי מכיר את מי</h1><div class="awards">${aw.map(([l,xs,s])=>`<div class="card"><span class="tag">${l}</span><div>${xs.slice(0,3).map(x=>av(x.p)).join('')}</div><strong>${andList(xs.map(x=>nm(x.p)))}</strong><span class="muted">${s}</span></div>`).join('')}</div>
-  ${board()}<div class="card"><h3>חוקי הבית של נענע</h3>${rules.length?`<ul class="opts">${rules.map(r=>`<li><b class="rt">${esc(r.t)}</b><br><span class="muted">${esc(iss(r.id).t)}</span></li>`).join('')}</ul><p class="muted">בישיבת ההנהלה הבאה בוחרים שניים ומתחילים מהם.</p><button class="ghost" id="copy">להעתיק את הכללים</button> <span class="muted" id="copied" role="status"></span>`:'<p class="muted">לא נבחרו כללים הפעם.</p>'}</div>
+  ${board()}<div class="card"><h3>תובנות והרגלים לאימוץ</h3>${rules.length?`<ul class="opts">${rules.map(r=>`<li><b class="rt">${esc(r.t)}</b><br><span class="muted">${esc(iss(r.id).t)}</span></li>`).join('')}</ul><p class="muted">בישיבת ההנהלה הבאה בוחרים שניים ומתחילים מהם.</p><button class="ghost" id="copy">להעתיק את הרשימה</button> <span class="muted" id="copied" role="status"></span>`:'<p class="muted">לא נרשמו תובנות הפעם.</p>'}</div>
   ${left&&H()?`<div class="card"><h3>סבב בונוס</h3><p class="muted">נשארו ${left} חפיסות בקובייה. מי עולה?</p><div class="who">${g.order.map(p=>`<button class="ghost" data-bonus="${p}">${nm(p)}</button>`).join('')}</div></div>`:''}
   ${H()?'<button class="big" id="newGame">משחק חדש</button>':''}`;
 }
@@ -343,7 +343,7 @@ function toCheck(){const g=D.game;if(g.phase==='guess'&&!g.hist.some(h=>h.round=
 function nextTurn(skip){
   const g=D.game,done=[...g.hist.map(h=>h.active),g.active],left=g.order.filter(p=>!done.includes(p)),nx=left[Math.floor(Math.random()*left.length)];
   const over=g.bonus||!left.length;
-  const rules=[...g.rules];if(!skip){const i=iss(g.issue);U.sel.forEach(k=>rules.push({id:i.id,t:i.r[k]}));const o=U.own.trim();if(o)rules.push({id:i.id,t:o})}
+  const rules=[...g.rules];if(!skip){const i=iss(g.issue);U.sel.forEach(k=>rules.push({id:i.id,t:i.r[k]}));U.own.forEach(o=>{o=(o||'').trim();if(o)rules.push({id:i.id,t:o})})}
   patch(over?{phase:'end',rules,bonus:false,ends:0}:{phase:'roll',rules,active:nx,round:g.round+1,issue:null,ends:0});
 }
 /* once everyone locked, one device moves the game on; the others only step in if it did not */
@@ -418,7 +418,7 @@ app.addEventListener('click',e=>{
     more:()=>patch({ends:Math.max(Date.now(),g.ends)+60000}),
     closeGuess:toCheck,revealBtn:toCheck,peek:()=>{U.peek=!U.peek;render()},toTalk:()=>patch({phase:'talk'}),saveRule:()=>{b.disabled=true;nextTurn()},
     newGame:()=>write('del','game/main'),
-    copy:()=>{const o=$('copied'),t='חוקי הבית של נענע\n'+g.rules.map((r,k)=>`${k+1}. ${r.t}`).join('\n'),no=()=>o.textContent='ההעתקה לא עבדה. אפשר לצלם את המסך.';try{navigator.clipboard.writeText(t).then(()=>o.textContent='הועתק',no)}catch(x){no()}}
+    copy:()=>{const o=$('copied'),t='תובנות והרגלים לאימוץ\n'+g.rules.map((r,k)=>`${k+1}. ${r.t}`).join('\n'),no=()=>o.textContent='ההעתקה לא עבדה. אפשר לצלם את המסך.';try{navigator.clipboard.writeText(t).then(()=>o.textContent='הועתק',no)}catch(x){no()}}
   }[b.id]||(()=>{}))();
 });
 function joinDlg(){
@@ -429,7 +429,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.time){U.times={...TIMES,...U.times,[t.dataset.time]:+t.value};persist()}
   if(t.id==='dblChk')U.dbl=t.checked;
   if(t.dataset.rule!==undefined){const k=+t.dataset.rule;if(t.checked){if(U.sel.length>=2){t.checked=false;return}U.sel.push(k)}else U.sel.splice(U.sel.indexOf(k),1)}});
-app.addEventListener('input',e=>{if(e.target.id==='ownRule')U.own=e.target.value});
+app.addEventListener('input',e=>{if(/^own[0-2]$/.test(e.target.id))U.own[+e.target.id.slice(3)]=e.target.value});
 $('menuBtn').onclick=()=>menu();
 dlg.addEventListener('input',e=>{if(e.target.id==='seatName'&&ds)ds.n=e.target.value});
 dlg.addEventListener('click',e=>{
